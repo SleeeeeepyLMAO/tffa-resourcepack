@@ -124,3 +124,40 @@ def run_closeups(outdir, pose='stand', res=420):
         camera(c, ext * 2.2, ortho=ext * 1.45)
         render(os.path.join(outdir, f"close_{pose}_{e['id']}.png"))
     return True
+
+def load_spec(path):
+    global SPEC
+    SPEC = json.load(open(path))
+    return len(SPEC)
+
+def camera_dir(target, dist, ortho, dvec):
+    cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam'))
+    bpy.context.scene.collection.objects.link(cam); bpy.context.scene.camera = cam
+    loc = Vector(target) + Vector(dvec).normalized() * dist
+    cam.location = loc
+    d = Vector(target) - loc; cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    cam.data.type = 'ORTHO'; cam.data.ortho_scale = ortho
+    return cam
+
+def run_review(outdir, ids, pose='stand', res=256):
+    """renders <id>_<pose>_front.png and _side.png for each id."""
+    clear(); setup_scene((res, res))
+    byid = {e['id']: e for e in SPEC}
+    done = []
+    for i in ids:
+        e = byid.get(i)
+        if not e: continue
+        for o in [o for o in bpy.data.objects if o.name.startswith('Cam') or (o.type == 'MESH' and o.name != 'Plane')]:
+            bpy.data.objects.remove(o, do_unlink=True)
+        for m in [m for m in bpy.data.meshes if m.users == 0]: bpy.data.meshes.remove(m)
+        ob = build(e, pose if pose in e['poses'] else 'stand', (0, 0, 0))
+        bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+        lo = Vector((min(v.x for v in bb), min(v.y for v in bb), min(v.z for v in bb)))
+        hi = Vector((max(v.x for v in bb), max(v.y for v in bb), max(v.z for v in bb)))
+        c = (lo + hi) / 2; ext = max(hi - lo)
+        for view, dv in (('front', (-0.7, 0.95, 0.55)), ('side', (-1.0, 0.0, 0.18))):
+            for o in [o for o in bpy.data.objects if o.name.startswith('Cam')]: bpy.data.objects.remove(o, do_unlink=True)
+            camera_dir(c, ext * 3 + 3, ext * 1.25 + 0.2, dv)
+            render(os.path.join(outdir, f"{i}_{pose}_{view}.png"))
+        done.append(i)
+    return done

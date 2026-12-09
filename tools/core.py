@@ -87,7 +87,9 @@ class Box:
         self.group, self.rot, self.frames, self.shade = group, rot, frames, shade
         self.uvkey = uvkey or name
     def copy(self, **kw):
-        b = Box(self.name, self.lo.copy(), self.hi.copy(), self.mat, self.group, self.rot, self.uvkey, self.frames, self.shade)
+        import copy as _c
+        b = _c.copy(self)
+        b.lo = self.lo.copy(); b.hi = self.hi.copy()
         for k, v in kw.items(): setattr(b, k, v)
         return b
     def moved(self, d):
@@ -135,8 +137,12 @@ class Model:
 
     # ---- poses ------------------------------------------------------
     def pose_boxes(self, pose):
-        if pose == 'stand': return [b.copy() for b in self.boxes]
-        if pose == 'sit': return self.sit_boxes()
+        if pose == 'stand':
+            out = [b.copy() for b in self.boxes]
+            return fold_wings(out) if getattr(self, 'fold', False) else out
+        if pose == 'sit':
+            out = self.sit_boxes()
+            return fold_wings(out) if getattr(self, 'fold', False) else out
         if pose == 'walk': return self.walk_boxes()
         raise ValueError(pose)
 
@@ -172,6 +178,23 @@ class Model:
             else:
                 out.append(b.copy())
         return out
+
+def fold_wings(boxes):
+    """spread wings (groups wingL/wingR) -> slim panels folded along the body sides."""
+    out = []
+    for b in boxes:
+        if b.group in ('wingL', 'wingR') and b.rot:
+            px, py, pz = b.rot[2]
+            z0, z1 = float(b.lo[2]), float(b.hi[2])
+            h = min(5.0, max(2.5, (z1 - z0) * 0.55))
+            if b.group == 'wingL':
+                lo = [px - 1.0, py - h + 1.0, z0]; hi = [px + 0.05, py + 1.0, z1 + 1.5]
+            else:
+                lo = [px - 0.05, py - h + 1.0, z0]; hi = [px + 1.0, py + 1.0, z1 + 1.5]
+            out.append(b.copy(lo=np.array(lo), hi=np.array(hi), rot=None, uvkey=b.uvkey + '_fold'))
+        else:
+            out.append(b)
+    return out
 
 # ------------------------------------------------------------------ texture baking
 FACES = ('up', 'down', 'west', 'north', 'east', 'south')
@@ -220,11 +243,14 @@ class Packer:
         if self.y + h > self.size or w > self.size: return None
         pos = (self.x, self.y); self.x += w; self.rowh = max(self.rowh, h); return pos
 
+def ukey(b, den):
+    return (b.uvkey, tuple(int(round(v * den)) for v in b.size))
+
 def bake(model, all_boxes):
-    """Allocate UV regions for every distinct uvkey, paint the atlas."""
+    """Allocate UV regions for every distinct (uvkey, size), paint the atlas."""
     keys = {}
     for b in all_boxes:
-        keys.setdefault(b.uvkey, b)
+        keys.setdefault(ukey(b, model.den), b)
     items = []
     for k, b in keys.items():
         L, (W, H) = face_layout(b.size, model.den)
@@ -248,7 +274,7 @@ def bake(model, all_boxes):
             c = b.mat.color(P, n, face, b)
             c = apply_decals(model, b, P, c)
             img[oy + v + jj, ox + u + ii, :3] = c.astype(np.uint8)
-            img[oy + v + jj, ox + u + ii, 3] = 255
+            img[oy + v + jj, ox + u + ii, 3] = getattr(b.mat, 'alpha', None) or 255
     return img, size, pos
 
 # ------------------------------------------------------------------ export
@@ -291,12 +317,12 @@ def anim_texture(atlas, frameset):
         frames.append(atlas if f in frameset else blank)
     return np.concatenate(frames, 0)
 
-def export_model(model, outroot):
+def export_model(model, outroot, poses=None):
     """Writes textures + 3 models + 3 item definitions. Returns info dict.
     Static atlas: every part. Walk atlas: only the parts that animate (legs,
     or the whole body for hoppers/birds), copied into one animated texture per
     frame set, so big animals keep small animated textures."""
-    poses = {p: model.pose_boxes(p) for p in ('stand', 'walk', 'sit')}
+    poses = poses or {p: model.pose_boxes(p) for p in ('stand', 'walk', 'sit')}
     allb = [b for bs in poses.values() for b in bs]
     atlas, size, pos = bake(model, allb)
     animb = [b for b in poses['walk'] if b.frames]
@@ -320,9 +346,9 @@ def export_model(model, outroot):
         for b in bs:
             if b.frames:
                 key, path = fkey[tuple(b.frames)]; tex[key] = path
-                e = element(b, apos[b.uvkey], asize, model.den, key)
+                e = element(b, apos[ukey(b, model.den)], asize, model.den, key)
             else:
-                e = element(b, pos[b.uvkey], size, model.den, "0")
+                e = element(b, pos[ukey(b, model.den)], size, model.den, "0")
             els.append(e)
         m = {"textures": tex, "elements": els, "display": disp}
         json.dump(m, open(os.path.join(mdir, f'{model.id}_{pose}.json'), 'w'), separators=(',', ':'))

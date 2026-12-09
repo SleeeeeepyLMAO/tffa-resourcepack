@@ -284,8 +284,8 @@ def pony():
         c = c.copy(); c[m_] = np.array([238, 232, 222]); return c
     headm = Mat('#9a5a2c', '#6c3c1b', '#bd7a45', grain=0.07, seed=73, fn=blaze)
     m.box('body', [3.5, 11.0, -1.0], [12.5, 20.0, 17.0], coat)
-    m.box('neck', [5.0, 16.0, -5.0], [11.0, 27.0, 1.0], coat, group='head', rot=('x', 22.5, [8, 16, -2]))
-    m.box('mane', [7.0, 18.0, -1.2], [9.0, 28.5, 1.6], mane, group='head', rot=('x', 22.5, [8, 16, -2]))
+    m.box('neck', [5.0, 16.0, -5.0], [11.0, 27.0, 1.0], coat, group='head', rot=('x', -22.5, [8, 16, -2]))
+    m.box('mane', [7.0, 18.0, 0.4], [9.0, 28.0, 2.6], mane, group='head', rot=('x', -22.5, [8, 16, -2]))
     m.box('head', [5.5, 23.5, -11.5], [10.5, 29.0, -3.0], headm, group='head')
     m.box('nose', [6.0, 23.5, -13.0], [10.0, 27.0, -11.5], Mat('#5a3a2a', '#3a2418', '#77503c', seed=74), group='head')
     m.mbox('ear', [5.6, 28.5, -4.5], [6.8, 31.0, -3.3], coat, group='head')
