@@ -143,6 +143,15 @@
    "chars": [
     "\ue010"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "tffa:font/fade.png",
+   "ascent": 125,
+   "height": 256,
+   "chars": [
+    "\ue0ff"
+   ]
   }
  ]
 }

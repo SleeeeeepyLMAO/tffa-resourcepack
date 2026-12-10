@@ -330,6 +330,9 @@ def main(pack):
             json.dump({"model": {"type": "minecraft:model", "model": "tffa:item/ui/" + name}}, f)
     providers = [{"type": "bitmap", "file": "tffa:font/%s.png" % n, "ascent": 8, "height": 9, "chars": [c]}
                  for c, n in GLYPHS.items()]
+    # full-screen black glyph for camera fades (shown as a title: fades in/out smoothly)
+    Image.new("RGBA", (32, 16), (0, 0, 0, 255)).save(os.path.join(ftex, "fade.png"))
+    providers.append({"type": "bitmap", "file": "tffa:font/fade.png", "ascent": 125, "height": 256, "chars": ["\ue0ff"]})
     with open(os.path.join(pack, "assets/minecraft/font/default.json"), "w") as f:
         json.dump({"providers": providers}, f, indent=1)
     # contact sheet for review
