@@ -333,6 +333,9 @@ def main(pack):
     # full-screen black glyph for camera fades (shown as a title: fades in/out smoothly)
     Image.new("RGBA", (32, 16), (0, 0, 0, 255)).save(os.path.join(ftex, "fade.png"))
     providers.append({"type": "bitmap", "file": "tffa:font/fade.png", "ascent": 125, "height": 256, "chars": ["\ue0ff"]})
+    # rank badges (OWNER / MEMBER) with colour-fade fills
+    import rank_badges
+    providers += rank_badges.main(pack)
     with open(os.path.join(pack, "assets/minecraft/font/default.json"), "w") as f:
         json.dump({"providers": providers}, f, indent=1)
     # contact sheet for review

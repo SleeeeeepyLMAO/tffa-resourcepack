@@ -152,6 +152,24 @@
    "chars": [
     "\ue0ff"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "tffa:font/rank_owner.png",
+   "ascent": 8,
+   "height": 10,
+   "chars": [
+    "\ue020"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "tffa:font/rank_member.png",
+   "ascent": 8,
+   "height": 10,
+   "chars": [
+    "\ue021"
+   ]
   }
  ]
 }
