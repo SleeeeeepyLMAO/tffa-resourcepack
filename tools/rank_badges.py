@@ -4,6 +4,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 FONT = "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf"
 RANKS = {
     "owner":  ("", "OWNER",  [(255, 59, 59), (255, 140, 40), (255, 214, 60)], (90, 10, 10)),
+    "admin":  ("\ue022", "ADMIN",  [(255, 70, 140), (190, 70, 255), (90, 120, 255)], (50, 10, 70)),
     "member": ("", "MEMBER", [(46, 230, 214), (61, 139, 255), (120, 90, 255)], (10, 30, 80)),
 }
 H = 40  # drawn at 4x of the 10 px glyph
@@ -51,7 +52,7 @@ def badge(text, cols, dark):
 def main(pack):
     ftex = os.path.join(pack, "assets/tffa/textures/font"); os.makedirs(ftex, exist_ok=True)
     provs = []
-    sheet = Image.new("RGBA", (420, 120), (54, 60, 72, 255)); y = 10
+    sheet = Image.new("RGBA", (420, 170), (54, 60, 72, 255)); y = 10
     for k, (ch, text, cols, dark) in RANKS.items():
         im = badge(text, cols, dark)
         im.save(os.path.join(ftex, "rank_%s.png" % k))

@@ -164,6 +164,15 @@
   },
   {
    "type": "bitmap",
+   "file": "tffa:font/rank_admin.png",
+   "ascent": 8,
+   "height": 10,
+   "chars": [
+    "\ue022"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "tffa:font/rank_member.png",
    "ascent": 8,
    "height": 10,
