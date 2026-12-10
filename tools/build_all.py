@@ -57,7 +57,20 @@ def main():
     for fid, (vanilla, fn) in foods2.FOODS.items():
         m = fn(); m.id = fid
         export_food(vanilla, m)
-    Image.new('RGBA', (64, 64), (40, 120, 40, 255)).save(os.path.join(PACK, 'pack.png'))
+    extras()
+    zip_pack(infos)
+
+DESC = "§6§lThrow Food For Animals §7- 176 animals, 54 foods, custom UI & sounds"
+
+def extras():
+    import ui_icons, ui_sounds, pack_icon
+    json.dump({"pack": {"description": DESC, "min_format": 97, "max_format": 120}},
+              open(os.path.join(PACK, 'pack.mcmeta'), 'w'), ensure_ascii=False)
+    ui_icons.main(PACK)
+    ui_sounds.build(PACK)
+    pack_icon.make(PACK)
+
+def zip_pack(infos=None):
     if os.path.exists(OUTZIP): os.remove(OUTZIP)
     with zipfile.ZipFile(OUTZIP, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for base, _, files in sorted(os.walk(PACK)):
@@ -67,9 +80,12 @@ def main():
                 zi.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(zi, open(full, 'rb').read())
     sha = hashlib.sha1(open(OUTZIP, 'rb').read()).hexdigest()
-    print('animals', len(infos), 'foods', len(foods2.FOODS), 'warns', warns)
+    if infos is not None: print('animals', len(infos), 'foods', len(foods2.FOODS))
     print('zip', os.path.getsize(OUTZIP), 'sha1', sha)
     open('/home/claude/tffa_models/sha1.txt', 'w').write(sha)
 
 if __name__ == '__main__':
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == 'extras':
+        extras(); zip_pack()
+    else:
+        main()

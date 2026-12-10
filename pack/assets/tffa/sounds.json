@@ -1,0 +1,42 @@
+{
+ "ui.reward": {
+  "sounds": [
+   {
+    "name": "tffa:ui/reward"
+   }
+  ],
+  "subtitle": "TFFA reward"
+ },
+ "ui.lucky": {
+  "sounds": [
+   {
+    "name": "tffa:ui/lucky"
+   }
+  ],
+  "subtitle": "TFFA lucky"
+ },
+ "ui.event": {
+  "sounds": [
+   {
+    "name": "tffa:ui/event"
+   }
+  ],
+  "subtitle": "TFFA event"
+ },
+ "ui.unlock": {
+  "sounds": [
+   {
+    "name": "tffa:ui/unlock"
+   }
+  ],
+  "subtitle": "TFFA unlock"
+ },
+ "ui.coin": {
+  "sounds": [
+   {
+    "name": "tffa:ui/coin"
+   }
+  ],
+  "subtitle": "TFFA coin"
+ }
+}
